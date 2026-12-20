@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AICTE APAAR ID Student Management & Verification Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">AICTE</div>
+      <div>
+        <h1>APAAR ID Academic Registry</h1>
+        <p>Student Data Management & Verification Platform (SIH26263 Prototype)</p>
+      </div>
+    </div>
+    <button id="btn-reset-db" class="btn-outline" title="Reset sample data">Reset Demo Data</button>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="navbar">
+    <button class="nav-btn active" data-tab="aicte">1. AICTE Dashboard</button>
+    <button class="nav-btn" data-tab="college">2. College Portal</button>
+    <button class="nav-btn" data-tab="verify">3. Verification Portal</button>
+    <button class="nav-btn" data-tab="student">4. Student Portal</button>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== TAB 1: AICTE SUPER ADMIN ==================== -->
+    <section id="tab-aicte" class="tab-section active">
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <span>Approved Colleges</span>
+          <h2 id="stat-colleges">0</h2>
+        </div>
+        <div class="stat-card green">
+          <span>Registered Students</span>
+          <h2 id="stat-students">0</h2>
+        </div>
+        <div class="stat-card red">
+          <span>Duplicates Blocked</span>
+          <h2 id="stat-duplicates">0</h2>
+        </div>
+        <div class="stat-card orange">
+          <span>Audit Log Entries</span>
+          <h2 id="stat-logs">0</h2>
+        </div>
+      </div>
+
+      <!-- Sanctioned Intake Monitoring -->
+      <div class="card">
+        <h3>College-Wise Sanctioned Intake Monitoring</h3>
+        <p class="subtitle">Real-time tracking of actual admissions vs AICTE approved seat limit.</p>
+        <div id="college-intake-list" class="intake-grid"></div>
+      </div>
+
+      <!-- All Students Registry -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>Central APAAR Student Registry</h3>
+            <p class="subtitle">Review, approve, or flag student records across all institutions.</p>
+          </div>
+          <input type="text" id="aicte-search" class="search-input" placeholder="Search by APAAR ID, Name, or College..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>APAAR ID</th>
+                <th>Student Name</th>
+                <th>College</th>
+                <th>Course & Year</th>
+                <th>Consent</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="aicte-students-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Audit Logs -->
+      <div class="card">
+        <h3>System Security & Audit Logs</h3>
+        <p class="subtitle">Tamper-evident trail of admissions, blocked duplicates, and verifications.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="audit-logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: COLLEGE ADMIN PORTAL ==================== -->
+    <section id="tab-college" class="tab-section">
+      <div class="two-col">
+        <!-- Single Student Admission Form -->
+        <div class="card">
+          <h3>Register Single Student (APAAR Linked)</h3>
+          <p class="subtitle">Automatically checks 12-digit format, duplicate APAAR ID, and seat limit.</p>
+
+          <form id="add-student-form" class="form-stack">
+            <label>Select AICTE Institution
+              <select id="col-select" required></select>
+            </label>
+
+            <label>12-Digit APAAR ID
+              <input type="text" id="stu-apaar" maxlength="12" placeholder="e.g. 987654321012" required />
+            </label>
+
+            <label>Student Full Name
+              <input type="text" id="stu-name" placeholder="e.g. Rohan Sharma" required />
+            </label>
+
+            <div class="form-row">
+              <label>Date of Birth
+                <input type="date" id="stu-dob" required />
+              </label>
+              <label>Admission Year
+                <input type="number" id="stu-year" value="2026" min="2020" max="2030" required />
+              </label>
+            </div>
+
+            <label>Course / Program
+              <select id="stu-course" required>
+                <option value="BCA (AI & ML)">BCA (AI & ML)</option>
+                <option value="B.Tech CSE">B.Tech CSE</option>
+                <option value="MCA">MCA</option>
+                <option value="MBA">MBA</option>
+                <option value="Diploma Engineering">Diploma Engineering</option>
+              </select>
+            </label>
+
+            <button type="submit" class="btn-primary">Validate & Register Student</button>
+          </form>
+
+          <div id="college-form-msg" class="msg-box hidden"></div>
+        </div>
+
+        <!-- Bulk CSV Upload -->
+        <div class="card">
+          <h3>Bulk Admission Upload (CSV)</h3>
+          <p class="subtitle">Upload multiple students at once. Invalid or duplicate IDs are auto-rejected.</p>
+
+          <div class="form-stack">
+            <label>Target Institution for CSV Upload
+              <select id="csv-college-select"></select>
+            </label>
+
+            <label>Choose CSV File
+              <input type="file" id="csv-file-input" accept=".csv" />
+            </label>
+
+            <div class="btn-group">
+              <button type="button" id="btn-upload-csv" class="btn-primary">Upload & Process CSV</button>
+              <button type="button" id="btn-download-sample" class="btn-secondary">Download Sample CSV</button>
+            </div>
+          </div>
+
+          <div class="info-note">
+            <strong>CSV Columns Format:</strong><br />
+            <code>apaar_id,name,dob,course,year</code><br />
+            Sample file mein 1 valid, 1 duplicate aur 1 invalid ID hai taaki aap auto-checking test kar sakein.
+          </div>
+
+          <div id="csv-result-box" class="msg-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EMPLOYER / PUBLIC VERIFICATION ==================== -->
+    <section id="tab-verify" class="tab-section">
+      <div class="card center-card">
+        <h3>Instant APAAR Academic Verification</h3>
+        <p class="subtitle">Verify student enrollment with DPDP Act privacy consent protection.</p>
+
+        <form id="verify-form" class="form-stack">
+          <label>Verifier Organization / Employer Name
+            <input type="text" id="verifier-name-input" placeholder="e.g. Infosys HR Verification" value="Infosys HR Team" required />
+          </label>
+          <label>Enter Student's 12-Digit APAAR ID
+            <input type="text" id="verify-apaar-input" maxlength="12" placeholder="Try: 123456789012 or 345678901234" required />
+          </label>
+          <button type="submit" class="btn-primary">Verify Academic Record</button>
+        </form>
+
+        <div class="quick-hints">
+          <span>Quick Test IDs:</span>
+          <button type="button" class="chip" onclick="fillVerifyId('123456789012')">123456789012 (Verified + Consent ON)</button>
+          <button type="button" class="chip" onclick="fillVerifyId('345678901234')">345678901234 (Privacy Locked)</button>
+          <button type="button" class="chip" onclick="fillVerifyId('999999999999')">999999999999 (Not Found)</button>
+        </div>
+
+        <div id="verify-result-box" class="verify-result hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: STUDENT CONSENT PORTAL ==================== -->
+    <section id="tab-student" class="tab-section">
+      <div class="card center-card">
+        <h3>Student APAAR Login & Consent Manager</h3>
+        <p class="subtitle">View your digital academic card and control who can verify your data.</p>
+
+        <form id="student-login-form" class="inline-form">
+          <input type="text" id="student-login-apaar" maxlength="12" placeholder="Enter your 12-digit APAAR ID (e.g. 345678901234)" required />
+          <button type="submit" class="btn-primary">Open My Profile</button>
+        </form>
+
+        <div class="quick-hints">
+          <span>Demo Login:</span>
+          <button type="button" class="chip" onclick="loginStudentDemo('345678901234')">Login as Priya Verma (345678901234)</button>
+          <button type="button" class="chip" onclick="loginStudentDemo('123456789012')">Login as Aarav Sharma (123456789012)</button>
+        </div>
+
+        <div id="student-login-msg" class="msg-box hidden"></div>
+      </div>
+
+      <div id="student-profile-area" class="hidden">
+        <div class="two-col">
+          <!-- Digital APAAR Card -->
+          <div class="card apaar-card">
+            <div class="apaar-card-top">
+              <span>ONE NATION, ONE STUDENT ID</span>
+              <strong>APAAR DIGITAL CARD</strong>
+            </div>
+            <h2 id="card-stu-name">-</h2>
+            <p class="apaar-number" id="card-stu-id">0000 0000 0000</p>
+            <div class="apaar-meta">
+              <div><small>Institution</small><strong id="card-stu-college">-</strong></div>
+              <div><small>Course</small><strong id="card-stu-course">-</strong></div>
+              <div><small>DOB</small><strong id="card-stu-dob">-</strong></div>
+              <div><small>AICTE Status</small><strong id="card-stu-status">-</strong></div>
+            </div>
+            <div class="consent-toggle-row">
+              <span>Public Verification Consent (DPDP):</span>
+              <button id="btn-toggle-consent" class="btn-secondary">Toggle</button>
+            </div>
+          </div>
+
+          <!-- Consent Requests -->
+          <div class="card">
+            <h3>Verification Requests</h3>
+            <p class="subtitle">Approve or deny organizations requesting your academic verification.</p>
+            <div id="student-requests-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
